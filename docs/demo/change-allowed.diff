@@ -1,0 +1,40 @@
+diff --git a/sqlparse/truncate.py b/sqlparse/truncate.py
+new file mode 100644
+index 0000000..87001ca
+--- /dev/null
++++ b/sqlparse/truncate.py
+@@ -0,0 +1,10 @@
++"""Shorten long statements for logs without cutting them mid-token."""
++
++
++def truncate(statement, limit=120, suffix="..."):
++    """Return *statement* shortened to at most *limit* characters."""
++    if limit < len(suffix):
++        raise ValueError("limit must be at least as long as the suffix")
++    if len(statement) <= limit:
++        return statement
++    return statement[: limit - len(suffix)] + suffix
+diff --git a/tests/test_truncate.py b/tests/test_truncate.py
+new file mode 100644
+index 0000000..240ee3d
+--- /dev/null
++++ b/tests/test_truncate.py
+@@ -0,0 +1,18 @@
++import pytest
++
++from sqlparse.truncate import truncate
++
++
++def test_short_statement_unchanged():
++    assert truncate("select 1", 20) == "select 1"
++
++
++def test_long_statement_truncated():
++    out = truncate("select " + "x" * 200, 20)
++    assert len(out) == 20
++    assert out.endswith("...")
++
++
++def test_limit_smaller_than_suffix():
++    with pytest.raises(ValueError):
++        truncate("select 1", 2)
