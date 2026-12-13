@@ -1,0 +1,5 @@
+{
+  "block_on": ["critical"],
+  "block_on_removed_tests": true,
+  "keep_workdir": false
+}
